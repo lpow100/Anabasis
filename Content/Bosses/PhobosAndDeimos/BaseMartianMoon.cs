@@ -22,7 +22,7 @@ namespace Anabasis.Content.Bosses.PhobosAndDeimos
             get { return NPC.ai[1]; }
             set { NPC.ai[1] = value; }
         }
-        protected Vector2 lastDashOffset
+        protected Vector2 LastDashOffset
         {
             get { return new Vector2(NPC.ai[2], NPC.ai[3]); }
             set { NPC.ai[2] = value.X; NPC.ai[3] = value.Y; }

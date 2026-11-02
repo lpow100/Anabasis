@@ -78,11 +78,18 @@ namespace Anabasis.Content.Bosses.PhobosAndDeimos
                 float distance = toPlayer.Length();
                 Vector2 direction = toPlayer.SafeNormalize(Vector2.UnitY);
 
-                bool farAway = distance > 360f;
+                bool farAway = distance > 600f;
 
                 float dashInterval = phaseTwo ? 70f : 100f;
-                float dashSpeed = phaseTwo ? 36f : 33f;
-                float dashDuration = 20f;
+                float dashSpeed = phaseTwo ? 33f : 30f;
+                float dashDuration = 26f;
+                float followSpeed = speed;
+
+                if (farAway)
+                {
+                    dashSpeed = 50f;
+                    followSpeed *= 5;
+                }
 
                 if (Timer >= dashInterval)
                 {
@@ -94,32 +101,16 @@ namespace Anabasis.Content.Bosses.PhobosAndDeimos
                 }
                 else
                 {
-                    // End the committed dash without waiting for velocity to decay.
-                    if (Timer >= dashDuration && !followingAfterDash)
+                    if (!followingAfterDash)
                     {
                         followingAfterDash = true;
-                        Main.NewText("X: " + toPlayer.X + ", Y: " + toPlayer.Y);
-                        lastDashOffset = toPlayer.SafeNormalize(Vector2.UnitX) * 780f;
-                        lastDashOffset = new Vector2(lastDashOffset.X, lastDashOffset.Y * 0.9f);
+                        Main.NewText("X: " + toPlayer.SafeNormalize(Vector2.UnitX).X + ", Y: " + toPlayer.SafeNormalize(Vector2.UnitX).Y);
+                        LastDashOffset = toPlayer.SafeNormalize(Vector2.UnitX) * 26f;
                     }
 
                     if (followingAfterDash)
                     {
-                        MoveToward(target.Center - lastDashOffset, speed - 2);
-                    }
-
-                    // Home immediately at long range; briefly commit to dashes up close.
-                    if (farAway)
-                    {
-                        float chaseSpeed = (phaseTwo ? 33f : 30f);
-
-                        float turnStrength = 0.14f;
-
-                        NPC.velocity = Vector2.Lerp(
-                            NPC.velocity,
-                            direction * chaseSpeed,
-                            turnStrength
-                        );
+                        MoveToward(target.Center - LastDashOffset, followSpeed);
                     }
                 }
             }
