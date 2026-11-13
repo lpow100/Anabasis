@@ -15,6 +15,12 @@ namespace Anabasis.Content.Bosses.GiantEel
         private ref float AttackState => ref NPC.ai[1];
 
         private const int NumBodySegments = 12;
+        private const int SwimState = 0;
+        private const int DashWindupState = 1;
+        private const int DashState = 2;
+        private const int LandWindupState = 3;
+        private const int LandDashState = 4;
+        private const int DashRecoveryState = 5;
         private int[] bodySegmentIndices;
 
         public override void SetStaticDefaults()
@@ -120,9 +126,9 @@ namespace Anabasis.Content.Bosses.GiantEel
 
             bool inWater = target.wet;
 
-            if (!inWater && AttackState < 3)
+            if (!inWater && AttackState < LandWindupState)
             {
-                AttackState = 3;
+                AttackState = LandWindupState;
                 AITimer = 0;
                 NPC.netUpdate = true;
             }
@@ -130,7 +136,7 @@ namespace Anabasis.Content.Bosses.GiantEel
             Vector2 toTarget = target.Center - NPC.Center;
             float distance = toTarget.Length();
 
-            if ((int)AttackState == 3 || (int)AttackState == 4)
+            if ((int)AttackState == LandWindupState || (int)AttackState == LandDashState)
             {
                 NPC.damage = 9999;
                 NPC.defDamage = 9999;
@@ -143,51 +149,54 @@ namespace Anabasis.Content.Bosses.GiantEel
 
             switch ((int)AttackState)
             {
-                case 0:
+                case SwimState:
                     SwimChase(target);
 
                     AITimer++;
-                    if (AITimer > 240 && distance < 500f)
+                    if (AITimer > 75 && distance < 700f)
                     {
-                        AttackState = 1;
+                        AttackState = DashWindupState;
                         AITimer = 0;
                         NPC.velocity *= 0.3f;
+                        NPC.direction = toTarget.X >= 0f ? 1 : -1;
                         NPC.netUpdate = true;
                     }
                     break;
 
-                case 1:
+                case DashWindupState:
                     AITimer++;
-                    NPC.velocity *= 0.9f;
+                    NPC.velocity *= 0.89f;
+                    NPC.direction = toTarget.X >= 0f ? 1 : -1;
 
-                    if (AITimer > 30)
+                    if (AITimer > 20)
                     {
-                        AttackState = 2;
+                        AttackState = DashState;
                         AITimer = 0;
                         Vector2 dir = toTarget.SafeNormalize(Vector2.UnitX);
-                        NPC.velocity = dir * 16f; // lunge speed
+                        NPC.velocity = dir * 14f; // lunge speed
+                        NPC.velocity.X *= 1.5f;
                         SoundEngine.PlaySound(SoundID.Roar, NPC.Center);
                         NPC.netUpdate = true;
                     }
                     break;
 
-                case 2:
+                case DashState:
                     AITimer++;
-                    if (AITimer > 20)
+                    if (AITimer > 22)
                     {
-                        AttackState = 0;
+                        AttackState = DashRecoveryState;
                         AITimer = 0;
                         NPC.netUpdate = true;
                     }
                     break;
 
-                case 3:
+                case LandWindupState:
                     AITimer++;
                     NPC.velocity *= 0.9f;
 
                     if (AITimer > 5)
                     {
-                        AttackState = 4;
+                        AttackState = LandDashState;
                         AITimer = 0;
                         Vector2 dir = toTarget.SafeNormalize(Vector2.UnitX);
                         NPC.velocity = dir * 22f;
@@ -196,11 +205,22 @@ namespace Anabasis.Content.Bosses.GiantEel
                     }
                     break;
 
-                case 4:
+                case LandDashState:
                     AITimer++;
                     if (AITimer > 20)
                     {
-                        AttackState = 0;
+                        AttackState = SwimState;
+                        AITimer = 0;
+                        NPC.netUpdate = true;
+                    }
+                    break;
+
+                case DashRecoveryState:
+                    AITimer++;
+                    NPC.velocity *= 0.92f;
+                    if (AITimer > 14)
+                    {
+                        AttackState = SwimState;
                         AITimer = 0;
                         NPC.netUpdate = true;
                     }
