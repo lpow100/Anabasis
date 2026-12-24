@@ -87,8 +87,8 @@ namespace Anabasis.Content.Bosses.PhobosAndDeimos
 
                 if (farAway)
                 {
-                    dashSpeed = 50f;
-                    followSpeed *= 5;
+                    dashSpeed = 100f;
+                    followSpeed *= 6;
                 }
 
                 if (Timer >= dashInterval)
@@ -98,6 +98,8 @@ namespace Anabasis.Content.Bosses.PhobosAndDeimos
                     NPC.velocity = direction * dashSpeed;
                     followingAfterDash = false;
                     NPC.netUpdate = true;
+
+                    dashCount += 1;
                 }
                 else
                 {
@@ -112,6 +114,11 @@ namespace Anabasis.Content.Bosses.PhobosAndDeimos
                     {
                         MoveToward(target.Center - LastDashOffset, followSpeed);
                     }
+                }
+
+                if (dashCount == 8)
+                {
+                    
                 }
             }
         }

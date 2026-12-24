@@ -29,6 +29,7 @@ namespace Anabasis.Content.Bosses.PhobosAndDeimos
         }
 
         protected bool followingAfterDash;
+        protected int dashCount;
 
         public override void SetStaticDefaults()
         {
@@ -97,19 +98,26 @@ namespace Anabasis.Content.Bosses.PhobosAndDeimos
             NPC.velocity = (NPC.velocity * 24f + desired) / 25f;
         }
 
-        public void SwitchAttack()
+        protected void SwitchAttack()
         {
             Attack = (Attack + 1) % 2;
+        }
+
+        protected void SwitchPartner()
+        {
+            Main.npc[partner].ModNPC<BaseMartianMoon>.SwitchAttack();
         }
 
         public override void SendExtraAI(BinaryWriter writer)
         {
             writer.Write(followingAfterDash);
+            writer.Write(dashCount);
         }
 
         public override void ReceiveExtraAI(BinaryReader reader)
         {
             followingAfterDash = reader.ReadBoolean();
+            dashCount = reader.ReadInt32();
         }
     }
 }
