@@ -2,8 +2,7 @@
 Anabasis is a content mod for Terraria that adds new content throughout the game on a similar sense to Thorium and Macrocosm. The mod is centered around adding content to bring the avatars of the solar system to life with mostly Post-ML content.
 
 ## Current features
-- Gauntlets as a new melee subclass found occasionally throughout the game.
-- The Giant Eel segmented boss and custom boss bar.
+- The Giant Eel segmented boss and the underwater city found at the edge of the world
 - Phobos and Deimos as the avatars of their respective moons.
 - New materials, equipment, tools, accessories, tiles, buffs, and projectiles.
 - Planned bosses, progression, and the Basalt Crags biome.
