@@ -59,12 +59,19 @@ namespace Anabasis.Content.Bosses.PhobosAndDeimos
             NPC.value = Item.buyPrice(gold: 5);
 
             NPC.BossBar = ModContent.GetInstance<MartianMoonBossBar>();
+
         }
 
         public override void OnSpawn(IEntitySource source)
         {
             if (Main.netMode == NetmodeID.MultiplayerClient || partner != -1)
                 return;
+            
+            Timer = 0;
+            Attack = 0;
+            LastDashOffset = Vector2.Zero;
+            followingAfterDash = false;
+            dashCount = 0;
 
             foreach (NPC other in Main.npc)
             {
@@ -105,7 +112,11 @@ namespace Anabasis.Content.Bosses.PhobosAndDeimos
 
         protected void SwitchPartner()
         {
-            Main.npc[partner].ModNPC<BaseMartianMoon>.SwitchAttack();
+            NPC partnerNPC = Main.npc[partner];
+            if (partnerNPC.ModNPC is BaseMartianMoon otherMoon) {
+                Main.NewText("Could switch partner's attack :3 :3c >:3 >:3c");
+                otherMoon.SwitchAttack();
+            } else { Main.NewText("Couldn't switch partner's attack!"); }
         }
 
         public override void SendExtraAI(BinaryWriter writer)
