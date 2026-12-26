@@ -37,7 +37,7 @@ namespace Anabasis.Content.Bosses.PhobosAndDeimos
 
             bool phaseTwo = NPC.life < NPC.lifeMax / 2;
             float speed = phaseTwo ? 9f : 6f;
-            float side = -1f;
+            float side = 1f;
             Vector2 shootOffset = new Vector2(side * 260f, -150f);
             Vector2 charge = target.Center - NPC.Center;
 
@@ -82,7 +82,6 @@ namespace Anabasis.Content.Bosses.PhobosAndDeimos
 
                 float dashInterval = phaseTwo ? 70f : 100f;
                 float dashSpeed = phaseTwo ? 33f : 30f;
-                float dashDuration = 26f;
                 float followSpeed = speed;
 
                 if (farAway)
@@ -118,7 +117,9 @@ namespace Anabasis.Content.Bosses.PhobosAndDeimos
 
                 if (dashCount == 8)
                 {
-                    
+                    SwitchAttack();
+                    SwitchPartner();
+                    dashCount = 0;
                 }
             }
         }
